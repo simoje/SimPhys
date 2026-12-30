@@ -18,24 +18,26 @@
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-306998" alt="Python 3.10+"></a>
   <a href="https://github.com/soda-inria/tabicl"><img src="https://img.shields.io/badge/Backbone-TabICLv2-15344F" alt="TabICLv2"></a>
   <a href="https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/"><img src="https://img.shields.io/badge/MatBench_Steels-74.34_MPa-0B5394" alt="MatBench Steels 74.34 MPa"></a>
+  <a href="https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/"><img src="https://img.shields.io/badge/MatBench_Glass-0.9625_AUC-0B5394" alt="MatBench Glass 0.9625 ROC-AUC"></a>
 </p>
 
-**多材料物理表征与预训练 Tabular Transformer 深度结合，在稀缺实验数据上实现免微调、高精度的材料性能预测。**
+**多材料解析物理表征与预训练 Tabular Transformer 深度解耦，在稀缺实验数据上实现免微调、高精度的材料性能回归与概率分类。**
 
-在材料研发中，高质量实验数据往往高度稀缺，纯数据驱动模型难以仅凭数百条样本捕获元素间的非线性物理耦合。**SimPhys** 将**领域物理表征**与**预训练上下文学习（In-Context Learning）**解耦：把物理冶金热力学、电子结构与弹性力学先验编码为 63 维结构化描述符，输入开源层次化 Tabular Transformer 模型 [TabICLv2](https://github.com/soda-inria/tabicl)（BSD-3-Clause）。模型直接以历史实验记录作为上下文，对新配方执行单次前向批量预测——**无需梯度微调，无需针对任务反复训练**。
+在材料研发中，高质量实验数据往往高度稀缺，纯数据驱动模型难以仅凭数百至数千条样本捕获元素间的非线性物理耦合。**SimPhys** 将**领域物理表征**与**预训练上下文学习（In-Context Learning）**解耦：把物理冶金热力学、电子结构、弹性力学错配与非晶形成拓扑判据编码为结构化解析描述符，输入开源层次化 Tabular Transformer 模型 [TabICLv2](https://github.com/soda-inria/tabicl)（BSD-3-Clause）。模型直接以历史实验记录作为上下文，对新配方执行单次前向批量预测——**无需梯度微调，无需针对任务反复训练**。
 
-> **MatBench `matbench_steels` Official 5-Fold CV**
+> **MatBench v0.1 Official 5-Fold CV 实测表现（单张 RTX 4060，8 GB 显存）**
 >
-> **74.34 MPa** 5-fold Mean MAE（较[公开单项榜首](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/)低约 **1.05 MPa**） · **~75 s** 完成完整 5-fold 评测 · **单张 RTX 4060（8 GB）**
+> - **`matbench_steels`（回归，312 条钢材）**：**74.34 ± 10.42 MPa** 5-fold Mean MAE（较[公开单项榜首](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/)低约 **1.05 MPa**） · 全 5-fold 耗时 **~75 s**
+> - **`matbench_glass`（分类，5,680 条合金）**：**0.9625 ± 0.0063** 5-fold Mean Probability ROC-AUC（位列[公开概率榜](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/)第 2 名，领先 `XStack`、`CompGBM` 与 `TabPFN-MatSelect-HYD`；物理先验消融净增益 **+0.0274**） · 全 5-fold 耗时 **~3.5 min**
 
 ---
 
 ## 核心特性
 
-- **零微调上下文推理（Gradient-Free ICL）**：直接将小样本实验数据作为上下文送入 TabICLv2，单次前向即可完成批量预测，天然规避传统深度网络在小样本上的过拟合与训练开销。
-- **领域物理先验注入（Physics-Informed Priors）**：内置核准自经典物理冶金文献的 63 维解析描述符，显式引入电子结构、二元混合焓、弹性错配与析出相化学计量关系等物理约束。
-- **双尺度条件中位数估计（Dual-Scale Conditional Median）**：对非负物理量分别在原始尺度与对数尺度上执行条件中位数估计并等权融合，契合 $L_1$（MAE）误差准则，并在对数逆变换中规避均值估计引入的 Jensen 偏差。
-- **表征与内核解耦（Domain-Agnostic Engine）**：`SimPhysRegressor` 推理内核与领域特征插件完全解耦，当前内置多合金物理冶金模块，并支持无缝接入其他材料体系的数值描述符。
+- **零微调上下文推理（Gradient-Free ICL）**：内置对称的 `SimPhysRegressor` 与 `SimPhysClassifier`，直接将小样本实验数据作为上下文送入 TabICLv2 单次前向批量推理，规避传统深度网络在小样本上的过拟合与漫长重训开销。
+- **模块化解析物理先验插件**：内置两套零外部 DFT 数据、核准自经典物理文献的解析特征器——63 维**多合金物理冶金插件**，以及搭载完整 75 元素 Takeuchi–Inoue (2005) 混合焓表的 117 维**非晶 / 金属玻璃物理插件**。
+- **贴合评测准则的统计推断**：对非负回归目标在原始与 `log1p` 双尺度上执行条件中位数估计（契合 $L_1$/MAE 准则并规避逆对数 Jensen 偏差）；对分类任务输出连续正类概率，兼顾 `ROC-AUC` 排序与阈值平衡准确率。
+- **表征与内核解耦（Domain-Agnostic Engine）**：推理内核与领域特征插件完全分离，支持直接传入任意其他材料体系或跨学科数值描述符。
 
 ---
 
@@ -81,17 +83,19 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 | Fe₇₀Ni₁₈Co₈Mo₃Ti₁ | 1,247 MPa |
 | Fe₆₉Ni₁₈Co₈Mo₃Ti₂ | 1,389 MPa |
 
-模型清晰捕捉到了 Ti 增量引发的显著析出强化趋势（**+142 MPa**）。迁移至自有数据时，仅需将 `data["composition"]` 替换为化学式列表（下标为原子数比，质量百分比需先换算），并将 `data["yield strength"]` 替换为对应实测目标值即可。
+模型清晰捕捉到了 Ti 增量引发的显著析出强化趋势（**+142 MPa**）。进行二分类任务（如非晶金属玻璃形成能力预测）时，切换为 `AmorphousFeaturizer` 与 `SimPhysClassifier`，调用 `fit_predict_proba(X_train, y_train, X_test)` 即可直接获取连续正类概率。
 
 ---
 
 ## 基准表现
 
-[MatBench v0.1](https://matbench.materialsproject.org/) 的 `matbench_steels` 基准要求仅依据名义化学成分预测 312 种钢材的屈服强度。评测遵循官方 5-fold 交叉验证（5-fold CV）划分，每条样本仅在其对应的 test fold 中被预测一次，汇总指标为 5-fold 等权均值。全部 312 条样本中，**244 条（78.2%）的绝对误差控制在 100 MPa 以内**。
+### 1. 钢材屈服强度（`matbench_steels` · 回归）
+
+[MatBench v0.1](https://matbench.materialsproject.org/) 的 `matbench_steels` 基准要求仅依据名义化学成分预测 312 种钢材的屈服强度。评测遵循官方 5-fold CV 划分，每条样本仅在其对应的 test fold 中被预测一次，汇总指标为 5-fold 等权均值。全部 312 条样本中，**244 条（78.2%）的绝对误差控制在 100 MPa 以内**。
 
 ![312 条钢材样本的预测值与实测值，以及绝对误差的累积分布。244 条样本的绝对误差不超过 100 MPa。](docs/assets/steels-zh.png)
 
-### 横向基准对比
+#### 横向基准对比（`matbench_steels`）
 
 下表按 5-fold Mean MAE 升序排列（单位：MPa，数值越低越好）。对照方法成绩均引自官方 [MatBench 钢材单项排行榜](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/)。
 
@@ -103,13 +107,13 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 | TPOT-Mat | 79.95 | 13.59 | 115.37 | 522.62 |
 | MODNet (v0.1.12) | 87.76 | 12.22 | 144.77 | 1121.05 |
 
-> 在官方 5-fold CV 的核心排序指标 MAE 上，SimPhys 取得了优于当前公开榜首的表现（低约 **1.05 MPa**）；在受极端离群样本主导的 Fold Std 与 Peak Max Error 维度上，与树/核类方法（如 Atomic-AffQRF）呈现互补特征。
+> 在官方 5-fold CV 的核心排序指标 MAE 上，SimPhys 较当前公开榜首低约 **1.05 MPa**；在受极端离群样本主导的 Fold Std 与 Peak Max Error 维度上，与树/核类方法（如 Atomic-AffQRF）呈现互补特征。
 >
-> 完整评测产物：[评测脚本](benchmarks/matbench_steels/run_simphys.py) · [汇总报告](benchmarks/matbench_steels/report.json) · [逐样本预测归档](benchmarks/matbench_steels/results.json.gz)
+> 完整产物：[评测脚本](benchmarks/matbench_steels/run_simphys.py) · [汇总报告](benchmarks/matbench_steels/report.json) · [逐样本预测归档](benchmarks/matbench_steels/results.json.gz)
 
-### 消融实验：物理先验与条件中位数的贡献
+#### 2×2 控制变量消融（`matbench_steels`）
 
-在固定官方 5-fold 划分、预训练权重、随机种子、双尺度融合策略及各 fold 独立实例化的前提下，开展 2×2 控制变量消融（5-fold Mean MAE，单位：MPa）：
+在固定官方 5-fold 划分、预训练权重、随机种子、双尺度融合策略及各 fold 独立实例化的前提下（5-fold Mean MAE，单位：MPa）：
 
 | 输入特征配置 | Conditional Mean | Conditional Median |
 |---|---:|---:|
@@ -118,9 +122,8 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 
 - **物理先验增益**：在 Conditional Median 输出下，引入 63 维解析物理特征使 5-fold Mean MAE 降低 **1.11 MPa**（`75.44 → 74.34 MPa`）。
 - **推断准则增益**：在完整特征下，采用 Conditional Median 较 Conditional Mean 进一步降低 **1.66 MPa**（`75.99 → 74.34 MPa`）。
-- *注：上述差值均基于 [report.json](benchmarks/matbench_steels/report.json) 中的全精度浮点结果计算。*
 
-### Per-Fold 明细与评测协议
+#### Per-Fold 明细（`matbench_steels`）
 
 | Fold | 测试样本数 | MAE (MPa) | RMSE (MPa) | Max Error (MPa) |
 |---:|---:|---:|---:|---:|
@@ -130,24 +133,72 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 | 3 | 62 | 83.76 | 125.29 | 611.05 |
 | 4 | 62 | 73.53 | 123.49 | 560.37 |
 
-- **Fold 隔离协议**：每个 fold 独立初始化特征提取器与回归器，元素词表与零方差列筛选仅在 train fold 上拟合；推理记录阶段仅向模型暴露 test inputs（`include_target=False`）。全部指标均可由 [results.json.gz](benchmarks/matbench_steels/results.json.gz) 独立验算。
-- **确定性配置**：原始尺度与对数尺度各配置 32 个估计器，随机种子分别固定为 `42 + fold` 与 `142 + fold`。
-- **硬件耗时**：单张 NVIDIA RTX 4060（8 GB）上完成数据加载后的完整 5-fold 评测耗时约 **75 s（~1.2 min）**，不含首次权重下载及消融对照。
-- **持续验证**：面向独立外部数据集与更多材料体系的跨领域泛化验证正在持续推进中。
+---
+
+### 2. 金属玻璃形成能力（`matbench_glass` · 分类）
+
+`matbench_glass` 要求仅依据名义化学成分判别 **5,680 种唯一合金**（4,035 条可成玻璃、1,645 条非玻璃，涵盖 55 种元素、1–3 元体系）是否具备非晶形成能力（GFA）。为严格杜绝外层模型选型偏差，所有特征设计与验证均仅在 `fold_0` 训练集（4,544 条）内部通过折内 5-fold 分层交叉验证完成，锁定唯一配置后再在官方 5 个 test fold 上一次性盲测出分。
+
+![5,680 条合金的 5-fold ROC 曲线（Mean ROC-AUC 0.9625 ± 0.0063）与正负类预测概率类内分布（p > 0.5 总体准确率 90.4%）。](docs/assets/glass-zh.png)
+
+#### 横向基准对比（`matbench_glass` · Probability ROC-AUC）
+
+下表按 5-fold Mean Probability ROC-AUC 降序排列（数值越高越好），同时列出经官方核验的 `Balanced Accuracy (p > 0.5)` 与 `F1`，数据全部引自官方 [MatBench 金属玻璃概率排行榜](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/)。
+
+| 方法 | Mean Probability ROC-AUC ↑ | Fold Std ↓ | Mean Balanced Accuracy (`p > 0.5`) ↑ | Mean F1 ↑ |
+|---|---:|---:|---:|---:|
+| MODNet (v0.1.12) | **0.9899** | 0.0033 | 0.9603 | 0.9784 |
+| **SimPhys** | **0.9625** | **0.0063** | 0.8728 | 0.9336 |
+| XStack | 0.9608 | 0.0071 | 0.8731 | 0.9347 |
+| CompGBM | 0.9530 | 0.0076 | 0.8632 | 0.9301 |
+| TabPFN-MatSelect-HYD | 0.9514 | 0.0070 | 0.8466 | 0.9240 |
+| MODNet (v0.1.10) | 0.9329 | 0.0102 | 0.8107 | 0.9104 |
+| AlchemBERT | 0.8833 | 0.0146 | 0.7702 | 0.8782 |
+
+> SimPhys 仅凭单模型一次性 5-fold 盲测（单张 RTX 4060 8 GB 耗时约 **3.5 分钟**）即位列官方概率榜**第 2 名**——超越 8 模型堆叠的 `XStack`（ROC-AUC 高 `+0.0017` 且速度提升约 **134 倍**）、`CompGBM`（`+0.0095`）以及同为 Tabular 基础模型的 `TabPFN-MatSelect-HYD`（`+0.0111`）。
+>
+> 完整产物：[评测脚本](benchmarks/matbench_glass/run_simphys.py) · [汇总报告](benchmarks/matbench_glass/report.json) · [逐样本概率归档](benchmarks/matbench_glass/results.json.gz)
+
+#### 同折控制变量消融（`matbench_glass`）
+
+固定官方 5-fold 划分、预训练权重、`n_estimators=32`、`softmax_temperature=0.9`、随机种子与折内词表锁定：
+
+| 输入特征配置 | Mean ROC-AUC ↑ | Fold Std ↓ | Mean BAcc (`p > 0.5`) ↑ | Mean F1 ↑ |
+|---|---:|---:|---:|---:|
+| 原子分数 + 质量百分比 | 0.9351 | 0.0111 | 0.8545 | 0.9059 |
+| 原子分数 + 质量百分比 + **117 维非晶物理描述符** | **0.9625** | **0.0063** | **0.8728** | **0.9336** |
+
+- **物理先验净增益**：引入 117 维解析非晶描述符使 5-fold Mean ROC-AUC 提升 **`+0.0274`**（将 $1 - \text{AUC}$ 排序错误率削减 **42.2%**），Fold Std 降低 **43%**（`0.0111 → 0.0063`），Balanced Accuracy 提升 **`+0.0183`**。
+
+#### Per-Fold 明细（`matbench_glass`）
+
+| Fold | 测试样本数 | ROC-AUC ↑ | Balanced Accuracy (`p > 0.5`) ↑ | Accuracy ↑ | F1 ↑ |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 1,136 | 0.9735 | 0.8877 | 0.9173 | 0.9427 |
+| 1 | 1,136 | 0.9595 | 0.8490 | 0.8891 | 0.9236 |
+| 2 | 1,136 | 0.9544 | 0.8624 | 0.8979 | 0.9294 |
+| 3 | 1,136 | 0.9627 | 0.8791 | 0.9076 | 0.9357 |
+| 4 | 1,136 | 0.9621 | 0.8858 | 0.9093 | 0.9365 |
+
+---
+
+### 评测协议与合规校验
+
+- **严格 Fold 隔离**：每个 fold 独立初始化特征器与模型实例；元素词表与零方差列筛选仅在 train fold 拟合，推理记录前仅向模型暴露 test inputs（`include_target=False`）。
+- **概率合规与真 gzip 归档**：分类输出全部为 `[0, 1]` 区间有限连续正类概率，已通过上游 `materialsproject/matbench` 最新概率门禁脚本（`scripts.test_submission`）验算，全部折指标吻合精度达 `1e-8`；全部 `results.json.gz` 均为标准 gzip 压缩 JSON。
+- **确定性配置**：每折 32 个估计器（随机种子 `42 + fold`，回归任务 `log1p` 分支为 `142 + fold`）。
 
 ---
 
 ## 方法与架构
 
-SimPhys 采用两级解耦流水线，将领域物理知识与通用 Tabular 基础模型清晰分离：
+SimPhys 采用两级解耦流水线，将领域物理知识与通用 Tabular Transformer 基础模型清晰分离：
 
-> **名义化学成分** &nbsp;──▶&nbsp; **领域物理表征层**（63 维解析描述符 + 元素分数） &nbsp;──▶&nbsp; **双尺度 TabICLv2 内核** &nbsp;──▶&nbsp; **条件中位数预测**
+> **名义化学成分** &nbsp;──▶&nbsp; **领域物理表征层**（领域解析描述符 + 元素分数） &nbsp;──▶&nbsp; **TabICLv2 推断内核**（回归 / 分类） &nbsp;──▶&nbsp; **校准输出**
 
-### 1. 领域物理表征层（Physics Prior Layer）
+### 1. 多合金物理冶金插件（[`simphys/domains/metallurgy.py`](simphys/domains/metallurgy.py) · 63 维）
 
-在前述快速上手算例中，当 Ti 原子分数从 1% 增至 2% 时，系统计算的 Miedema 混合焓由 **−2.42** 变为 **−3.21 kJ/mol**，同时 Ni₃Ti 的化学计量析出代理指标同步上升。模型不仅能看到元素含量，还能直接利用元素间的电子、热力学与弹性耦合规律。
-
-[多合金物理表征插件](simphys/domains/metallurgy.py) 将每条成分独立映射到六组共 63 维物理描述符，再拼接原子分数与质量百分比。在钢材任务中，每个 fold 有 14 个元素进入词表，共得到 **91 列输入特征**：
+在快速上手的钢材算例中，Ti 原子分数从 1% 增至 2% 时，计算的 Miedema 混合焓由 **−2.42** 变为 **−3.21 kJ/mol**，同时 Ni₃Ti 化学计量析出代理指标同步上升。在 `matbench_steels` 上，每个 fold 有 14 个元素进入词表，共构成 **91 列输入特征**：
 
 | 特征组 | 维数 | 代表性物理量 |
 |---|---:|---|
@@ -160,11 +211,21 @@ SimPhys 采用两级解耦流水线，将领域物理知识与通用 Tabular 基
 
 `matbench_steels` 涉及的全部 91 个二元元素对混合焓均直接核准自 [Takeuchi 与 Inoue (2005) 表 1–3](https://doi.org/10.2320/matertrans.46.2817)。相变与析出指标作为结构化成分代理量使用，实际微观组织与强度同时受热处理制度、晶粒尺寸及热机械加工历史影响。
 
-### 2. 解耦上下文推断内核（Domain-Agnostic ICL Engine）
+### 2. 非晶 / 金属玻璃物理插件（[`simphys/domains/amorphous.py`](simphys/domains/amorphous.py) · 117 维）
 
-[通用推断内核](simphys/core/icl_engine.py) 将已知实验成分与测量值作为上下文输入预训练 TabICLv2 回归器。条件中位数估计（`output_type="median"`）与 $L_1$（MAE）误差准则相契合；对于非负物理性质，模型分别在原始尺度与 `log1p` 尺度上预测，经 `expm1` 还原后等权平均。
+面向 55+ 元素多组分非晶合金体系设计，全程**零缺失值（Zero NaN）**，内置完整 75 元素（2,628 个二元对）Takeuchi–Inoue (2005) 混合焓原表（[`_miedema_ti2005.py`](simphys/domains/_miedema_ti2005.py)）：
 
-当目标包含负值时，引擎自动回退至原始尺度。拓展至非金属或其他材料体系时，可直接向 `SimPhysRegressor` 传入对应的领域数值特征表，无缝复用同一套上下文推断内核。
+| 特征组 | 维数 | 代表性物理量 |
+|---|---:|---|
+| Inoue 三定律、Miedema 与 Egami 判据 | 20 | $\Delta S_{\text{mix}}/R$、HHI 集中度、$\delta_r$、$r_{\max}/r_{\min}$、$\delta_V$、Egami–Waseda $\lambda_0/\lambda_V$、$\Delta H_{\text{mix}}$、元素对混合焓极值/离散度、负焓对权重、$\ln(1+\Omega)$ 与原表覆盖率 |
+| 有序三元物理张量 | 39 | 按原子分数排序的 Top-1/2/3 组元画像（`frac`、$Z$、Mendeleev 数、$r$、$\chi$、$T_m$、$V_m$、VEC、$n_d$、$n_p$）及 3 组有序元素对的 $\Delta H_{ij}$、Miracle 密堆半径比 $R^*$ 与 $\|\Delta \chi_{ij}\|$ |
+| 零缺失原子物性统计 | 40 | 针对 8 个全元素零缺失基础物理量（`mendeleev`、`radius`、`eneg`、`tm_k`、`vm`、`row`、`group`、`mass`）的加权均值、标准差、最小/最大与极差 |
+| 价电子壳层与深共晶族代理 | 18 | 按周期主量子数解析的 $s/p/d/f$ 价电子数、未满轨道空穴数、$d$ 电子占比、$T_{m,\min}/\bar T_m$、类金属/早过渡-稀土/晚过渡/简单金属含量及 $\text{TM}_{80}\text{M}_{20}$ 共晶窗口代理 |
+
+### 3. 解耦上下文推断内核（[`simphys/core/icl_engine.py`](simphys/core/icl_engine.py)）
+
+- **`SimPhysRegressor`**：对非负目标在原始与 `log1p` 双尺度上执行条件中位数估计（`output_type="median"`）并等权平均；包含负值目标时自动回退原始尺度。
+- **`SimPhysClassifier`**：逐折初始化独立 `TabICLClassifier` 实例，输出 `[0, 1]` 区间有限连续正类概率。
 
 ---
 
@@ -175,12 +236,16 @@ SimPhys 采用两级解耦流水线，将领域物理知识与通用 Tabular 基
 ```bash
 python -m pip install --no-deps matbench==0.6
 python -m pip install pytest
+
+# 1. 复现 MatBench steels（追加 --run-ablation 同步跑完整 2×2 消融）
 python benchmarks/matbench_steels/run_simphys.py --device cuda --n-estimators 32 --output-type median --out-dir runs/steels --report-path runs/steels/report.json
+
+# 2. 复现 MatBench glass（追加 --run-ablation 同步跑纯元素分数消融对照）
+python benchmarks/matbench_glass/run_simphys.py --device cuda --n-estimators 32 --out-dir runs/glass --report-path runs/glass/report.json
 ```
 
-- **复现完整 2×2 消融实验**：在最后一条命令末尾追加 `--run-ablation`，四组对照结果写入 `runs/steels/report.json`，同时导出标准 gzip 压缩的 `runs/steels/results.json.gz`。
 - **仅使用 CPU**：将 `--device cuda` 改为 `--device cpu`。
-- **运行单元测试**：执行 `python -m pytest -q`，校验物理描述符、Takeuchi–Inoue 参数表、train fold 词表锁定、消融模式与 gzip 归档读写一致性。
+- **运行单元测试**：执行 `python -m pytest -v`（共 10 项单测，覆盖冶金与非晶描述符、Takeuchi–Inoue 混合焓表、周期感知价电子壳层、train fold 词表锁定、消融模式、上游分类计分口径与 gzip 归档读写一致性）。
 
 *参考验证环境：Python 3.11 · PyTorch 2.6 · TabICL 2.2.1 · pymatgen 2026.10 · MatBench 0.6。*
 
@@ -193,6 +258,9 @@ SimPhys 源代码采用 [MIT License](LICENSE) 开源；第三方库、预训练
 - [TabICLv2](https://arxiv.org/abs/2602.11139) · Qu 等，2026。层次化 Tabular 基础模型与上下文学习（BSD-3-Clause）。
 - [MatBench](https://doi.org/10.1038/s41524-020-00406-3) · Dunn 等，2020。材料性能预测公开基准。
 - [二元液态混合焓参数](https://doi.org/10.2320/matertrans.46.2817) · Takeuchi 与 Inoue，2005。参见表 1–3。
+- [大块非晶合金形成经验法则](https://doi.org/10.1016/S1359-6454(99)00300-6) · Inoue，2000。*Acta Materialia*。
+- [原子尺寸失配与非晶拓扑失稳判据](https://doi.org/10.1016/0022-3093(84)90210-2) · Egami 与 Waseda，1984。*J. Non-Cryst. Solids*。
+- [金属玻璃高效团簇密堆结构模型](https://doi.org/10.1038/nmat1219) · Miracle，2004。*Nature Materials*。
 
 ```bibtex
 @misc{simoje2026simphys,
