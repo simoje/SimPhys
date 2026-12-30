@@ -1,4 +1,4 @@
-"""TabICLv2-based tabular regressor with dual-scale conditional median estimation."""
+"""TabICLv2-based tabular regressor and classifier for SimPhys."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Optional, Sequence
 
 import numpy as np
 import pandas as pd
-from tabicl import TabICLRegressor
+from tabicl import TabICLClassifier, TabICLRegressor
 
 
 class SimPhysRegressor:
@@ -92,3 +92,81 @@ class SimPhysRegressor:
         X_test: pd.DataFrame | np.ndarray,
     ) -> np.ndarray:
         return self.fit(X_train, y_train).predict(X_test)
+
+
+class SimPhysClassifier:
+    """Lightweight TabICLv2 binary classifier emitting calibrated positive-class probabilities.
+
+    Instantiates a fresh ``TabICLClassifier`` on every ``fit`` call to guarantee
+    strict cross-fold isolation. Designed for probability-first scientific
+    classification benchmarks (ROC-AUC and thresholded balanced accuracy).
+    """
+
+    def __init__(
+        self,
+        *,
+        device: str = "cuda",
+        n_estimators: int = 32,
+        softmax_temperature: float = 0.9,
+        average_logits: bool = True,
+        batch_size: Optional[int] = 8,
+        random_state: int = 42,
+    ) -> None:
+        self.device = device
+        self.n_estimators = int(n_estimators)
+        self.softmax_temperature = float(softmax_temperature)
+        self.average_logits = bool(average_logits)
+        self.batch_size = batch_size
+        self.random_state = int(random_state)
+
+        self._model: Optional[TabICLClassifier] = None
+        self._pos_idx: int = 1
+
+    @staticmethod
+    def _to_float32(X: pd.DataFrame | np.ndarray) -> np.ndarray:
+        if isinstance(X, pd.DataFrame):
+            return X.to_numpy(dtype=np.float32)
+        return np.asarray(X, dtype=np.float32)
+
+    def fit(self, X: pd.DataFrame | np.ndarray, y: Sequence[bool | int]) -> "SimPhysClassifier":
+        X_arr = self._to_float32(X)
+        y_arr = np.asarray(y, dtype=bool).astype(np.int64).ravel()
+
+        self._model = TabICLClassifier(
+            device=self.device,
+            n_estimators=self.n_estimators,
+            softmax_temperature=self.softmax_temperature,
+            average_logits=self.average_logits,
+            batch_size=self.batch_size,
+            random_state=self.random_state,
+        )
+        self._model.fit(X_arr, y_arr)
+        classes = list(self._model.classes_)
+        if 1 not in classes:
+            raise ValueError(f"Positive class (1/True) missing from fitted classes: {classes}")
+        self._pos_idx = classes.index(1)
+        return self
+
+    def predict_proba(self, X: pd.DataFrame | np.ndarray) -> np.ndarray:
+        if self._model is None:
+            raise RuntimeError("SimPhysClassifier must be fitted before calling predict_proba().")
+        X_arr = self._to_float32(X)
+        probs = np.asarray(self._model.predict_proba(X_arr), dtype=np.float64)
+        if not np.all(np.isfinite(probs)):
+            raise ValueError("TabICLClassifier produced non-finite probabilities.")
+        return np.clip(probs, 0.0, 1.0)
+
+    def predict_positive_proba(self, X: pd.DataFrame | np.ndarray) -> np.ndarray:
+        """Return 1D finite float64 probabilities for target=True in [0, 1]."""
+        return self.predict_proba(X)[:, self._pos_idx].copy()
+
+    def predict(self, X: pd.DataFrame | np.ndarray, threshold: float = 0.5) -> np.ndarray:
+        return self.predict_positive_proba(X) > float(threshold)
+
+    def fit_predict_proba(
+        self,
+        X_train: pd.DataFrame | np.ndarray,
+        y_train: Sequence[bool | int],
+        X_test: pd.DataFrame | np.ndarray,
+    ) -> np.ndarray:
+        return self.fit(X_train, y_train).predict_positive_proba(X_test)
