@@ -1,0 +1,193 @@
+{
+  "algorithm": "SimPhys",
+  "author": "Simoje",
+  "repository": "https://github.com/simoje/SimPhys",
+  "benchmark": "matbench_v0.1",
+  "task": "matbench_steels",
+  "device": "cuda",
+  "n_estimators": 32,
+  "output_type": "median",
+  "official_scores": {
+    "mae": {
+      "mean": 74.33595706683984,
+      "max": 88.17940721843046,
+      "min": 60.916314682499134,
+      "std": 10.422693519218543
+    },
+    "rmse": {
+      "mean": 110.01244917236097,
+      "max": 125.91314867797676,
+      "min": 84.36254981902394,
+      "std": 18.367049557743073
+    },
+    "max_error": {
+      "mean": 482.50830050900584,
+      "max": 611.0467026303911,
+      "min": 399.1312995634107,
+      "std": 86.14513199298933
+    },
+    "mape": {
+      "mean": 0.05354487380392583,
+      "max": 0.06131095820804796,
+      "min": 0.04348530287481289,
+      "std": 0.0069197677017012295
+    }
+  },
+  "primary": {
+    "include_descriptors": true,
+    "output_type": "median",
+    "elapsed_seconds": 74.05,
+    "mae_mean": 74.3359,
+    "mae_std": 10.4227,
+    "rmse_mean": 110.0124,
+    "rmse_std": 18.367,
+    "max_error_peak": 611.0467,
+    "fold_maes": [
+      88.1794,
+      60.9163,
+      65.2865,
+      83.7645,
+      73.533
+    ],
+    "fold_rmses": [
+      125.9131,
+      84.3625,
+      91.0106,
+      125.285,
+      123.4909
+    ],
+    "fold_max_errors": [
+      419.9431,
+      399.1313,
+      422.0538,
+      611.0467,
+      560.3666
+    ]
+  },
+  "ablation_2x2": {
+    "full_median": {
+      "include_descriptors": true,
+      "output_type": "median",
+      "elapsed_seconds": 74.05,
+      "mae_mean": 74.3359,
+      "mae_std": 10.4227,
+      "rmse_mean": 110.0124,
+      "rmse_std": 18.367,
+      "max_error_peak": 611.0467,
+      "fold_maes": [
+        88.1794,
+        60.9163,
+        65.2865,
+        83.7645,
+        73.533
+      ],
+      "fold_rmses": [
+        125.9131,
+        84.3625,
+        91.0106,
+        125.285,
+        123.4909
+      ],
+      "fold_max_errors": [
+        419.9431,
+        399.1313,
+        422.0538,
+        611.0467,
+        560.3666
+      ]
+    },
+    "full_mean": {
+      "include_descriptors": true,
+      "output_type": "mean",
+      "elapsed_seconds": 74.08,
+      "mae_mean": 75.9912,
+      "mae_std": 10.148,
+      "rmse_mean": 110.3292,
+      "rmse_std": 17.9613,
+      "max_error_peak": 553.602,
+      "fold_maes": [
+        91.4323,
+        64.1581,
+        65.6175,
+        81.1001,
+        77.648
+      ],
+      "fold_rmses": [
+        130.153,
+        86.4292,
+        91.3274,
+        118.5909,
+        125.1455
+      ],
+      "fold_max_errors": [
+        407.0782,
+        397.44,
+        409.9283,
+        522.7865,
+        553.602
+      ]
+    },
+    "fractions_median": {
+      "include_descriptors": false,
+      "output_type": "median",
+      "elapsed_seconds": 51.27,
+      "mae_mean": 75.4438,
+      "mae_std": 8.5279,
+      "rmse_mean": 106.6243,
+      "rmse_std": 10.5552,
+      "max_error_peak": 430.0892,
+      "fold_maes": [
+        89.9501,
+        67.3609,
+        71.3617,
+        80.1235,
+        68.4225
+      ],
+      "fold_rmses": [
+        124.2256,
+        94.7882,
+        96.7697,
+        107.7502,
+        109.5881
+      ],
+      "fold_max_errors": [
+        399.707,
+        406.9013,
+        371.3476,
+        303.6311,
+        430.0892
+      ]
+    },
+    "fractions_mean": {
+      "include_descriptors": false,
+      "output_type": "mean",
+      "elapsed_seconds": 47.67,
+      "mae_mean": 76.2654,
+      "mae_std": 8.6777,
+      "rmse_mean": 106.9031,
+      "rmse_std": 12.0174,
+      "max_error_peak": 417.3868,
+      "fold_maes": [
+        92.5352,
+        68.466,
+        71.897,
+        77.6406,
+        70.7883
+      ],
+      "fold_rmses": [
+        128.0342,
+        94.4796,
+        96.765,
+        104.6679,
+        110.5688
+      ],
+      "fold_max_errors": [
+        401.9604,
+        405.1422,
+        363.516,
+        293.3821,
+        417.3868
+      ]
+    }
+  }
+}

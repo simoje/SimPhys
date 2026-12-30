@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simphys"
+version = "1.0.0"
+description = "SimPhys: Physics-Informed In-Context Learning Foundation Framework for Multi-Material Systems"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Simoje" }]
+requires-python = ">=3.10"
+keywords = [
+    "ai-for-science",
+    "materials-science",
+    "in-context-learning",
+    "tabular-foundation-model",
+    "physics-informed-ml",
+    "matbench",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "torch>=2.1",
+    "tabicl>=2.0",
+]
+
+[project.optional-dependencies]
+materials = [
+    "pymatgen>=2024.1",
+]
+matbench = [
+    "pymatgen>=2024.1",
+    "matbench>=0.6",
+]
+dev = [
+    "pytest>=8.0",
+]
+all = [
+    "pymatgen>=2024.1",
+    "matbench>=0.6",
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/simoje/SimPhys"
+Repository = "https://github.com/simoje/SimPhys"
+Issues = "https://github.com/simoje/SimPhys/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["simphys*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
