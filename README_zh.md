@@ -21,14 +21,14 @@
   <a href="https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/"><img src="https://img.shields.io/badge/MatBench_Glass-0.9625_AUC-0B5394" alt="MatBench Glass 0.9625 ROC-AUC"></a>
 </p>
 
-**多材料解析物理表征与预训练 Tabular Transformer 深度解耦，在稀缺实验数据上实现免微调、高精度的材料性能回归与概率分类。**
+**多材料体系物理表征 × 预训练 Tabular Transformer：在稀缺实验数据上实现免微调、高精度的材料性能预测。**
 
 在材料研发中，高质量实验数据往往高度稀缺，纯数据驱动模型难以仅凭数百至数千条样本捕获元素间的非线性物理耦合。**SimPhys** 将**领域物理表征**与**预训练上下文学习（In-Context Learning）**解耦：把物理冶金热力学、电子结构、弹性力学错配与非晶形成拓扑判据编码为结构化解析描述符，输入开源层次化 Tabular Transformer 模型 [TabICLv2](https://github.com/soda-inria/tabicl)（BSD-3-Clause）。模型直接以历史实验记录作为上下文，对新配方执行单次前向批量预测——**无需梯度微调，无需针对任务反复训练**。
 
 > **MatBench v0.1 Official 5-Fold CV 实测表现（单张 RTX 4060，8 GB 显存）**
 >
-> - **`matbench_steels`（回归，312 条钢材）**：**74.34 ± 10.42 MPa** 5-fold Mean MAE（较[公开单项榜首](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/)低约 **1.05 MPa**） · 全 5-fold 耗时 **~75 s**
-> - **`matbench_glass`（分类，5,680 条合金）**：**0.9625 ± 0.0063** 5-fold Mean Probability ROC-AUC（位列[公开概率榜](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/)第 2 名，领先 `XStack`、`CompGBM` 与 `TabPFN-MatSelect-HYD`；物理先验消融净增益 **+0.0274**） · 全 5-fold 耗时 **~3.5 min**
+> - **`matbench_steels`（回归，312 条钢材）**：**74.34 ± 10.42 MPa** 5-fold Mean MAE（较 [MatBench 榜单](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/)已公开最优 `TabPFN-MatSelect-HYD` 的 `75.38 MPa` 降低 **1.4%** · 完整 5-fold 耗时 **~75 s**）
+> - **`matbench_glass`（分类，5,680 条合金）**：**0.9625 ± 0.0063** 5-fold Mean Probability ROC-AUC（优于 [MatBench 概率榜](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/)已公开的 `XStack (0.9608)`、`CompGBM (0.9530)` 与 `TabPFN-MatSelect-HYD (0.9514)`，仅次于 `MODNet v0.1.12`；物理先验消融净增益 **+0.0274** · 完整 5-fold 耗时 **~3.5 min**）
 
 ---
 
@@ -107,7 +107,7 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 | TPOT-Mat | 79.95 | 13.59 | 115.37 | 522.62 |
 | MODNet (v0.1.12) | 87.76 | 12.22 | 144.77 | 1121.05 |
 
-> 在官方 5-fold CV 的核心排序指标 MAE 上，SimPhys 较当前公开榜首低约 **1.05 MPa**；在受极端离群样本主导的 Fold Std 与 Peak Max Error 维度上，与树/核类方法（如 Atomic-AffQRF）呈现互补特征。
+> 在官方 5-fold CV 的核心排序指标 MAE 上，SimPhys 较公开最优对照 `TabPFN-MatSelect-HYD`（`75.38 MPa`）降低 **1.4%**；在受极端离群样本主导的 Fold Std 与 Peak Max Error 维度上，与树/核类方法（如 Atomic-AffQRF）呈现互补特征。
 >
 > 完整产物：[评测脚本](benchmarks/matbench_steels/run_simphys.py) · [汇总报告](benchmarks/matbench_steels/report.json) · [逐样本预测归档](benchmarks/matbench_steels/results.json.gz)
 
@@ -155,7 +155,7 @@ CPU 环境（`n_estimators=4`）下的预测输出：
 | MODNet (v0.1.10) | 0.9329 | 0.0102 | 0.8107 | 0.9104 |
 | AlchemBERT | 0.8833 | 0.0146 | 0.7702 | 0.8782 |
 
-> SimPhys 仅凭单模型一次性 5-fold 盲测（单张 RTX 4060 8 GB 耗时约 **3.5 分钟**）即位列官方概率榜**第 2 名**——超越 8 模型堆叠的 `XStack`（ROC-AUC 高 `+0.0017` 且速度提升约 **134 倍**）、`CompGBM`（`+0.0095`）以及同为 Tabular 基础模型的 `TabPFN-MatSelect-HYD`（`+0.0111`）。
+> 仅凭单模型一次性 5-fold 盲测（单张 RTX 4060 8 GB 耗时约 **3.5 分钟**），SimPhys 在概率 ROC-AUC 上超越 8 模型堆叠的 `XStack`（高 `+0.0017` 且速度提升约 **134 倍**）、`CompGBM`（`+0.0095`）以及同为 Tabular 基础模型的 `TabPFN-MatSelect-HYD`（`+0.0111`），在已公开概率条目中仅次于 `MODNet (v0.1.12)`。
 >
 > 完整产物：[评测脚本](benchmarks/matbench_glass/run_simphys.py) · [汇总报告](benchmarks/matbench_glass/report.json) · [逐样本概率归档](benchmarks/matbench_glass/results.json.gz)
 

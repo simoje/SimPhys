@@ -21,14 +21,14 @@
   <a href="https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/"><img src="https://img.shields.io/badge/MatBench_Glass-0.9625_AUC-0B5394" alt="MatBench Glass 0.9625 ROC-AUC"></a>
 </p>
 
-**Integrating domain-specific analytical physics representations with a pre-trained Tabular Transformer for tuning-free, high-accuracy regression and probabilistic classification from scarce experimental data.**
+**Multi-material physics representations × pre-trained Tabular Transformer: tuning-free, high-accuracy materials property prediction from scarce experimental data.**
 
 High-quality experimental data in materials research are scarce, making it difficult for purely data-driven models to capture nonlinear multi-element couplings from a few hundred to a few thousand measurements. **SimPhys** decouples **structured domain-physics representations** from **pre-trained in-context learning (ICL)**: it encodes metallurgical thermodynamics, electronic structure, elastic mismatch, and glass-forming topological criteria into analytical descriptors and feeds them to the open-source hierarchical Tabular Transformer [TabICLv2](https://github.com/soda-inria/tabicl) (BSD-3-Clause). Historical experiments act directly as context for single-pass batch inference on candidate formulations—**without gradient fine-tuning or task-specific retraining**.
 
 > **Official MatBench v0.1 5-Fold Evaluations (1× NVIDIA RTX 4060, 8 GB VRAM)**
 >
-> - **`matbench_steels` (Regression, 312 steels)**: **74.34 ± 10.42 MPa** 5-fold mean MAE (**~1.05 MPa** lower than the [published task leaderboard](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/) top entry) · **~75 s** full 5-fold runtime
-> - **`matbench_glass` (Classification, 5,680 alloys)**: **0.9625 ± 0.0063** 5-fold mean probability ROC-AUC (**#2** on the [published probability leaderboard](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/), outperforming `XStack`, `CompGBM`, and `TabPFN-MatSelect-HYD`; **+0.0274** ablation gain from physics priors) · **~3.5 min** full 5-fold runtime
+> - **`matbench_steels` (Regression, 312 steels)**: **74.34 ± 10.42 MPa** 5-fold mean MAE (**1.4% lower** than `TabPFN-MatSelect-HYD` at `75.38 MPa` on the [MatBench leaderboard](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/) · **~75 s** full 5-fold runtime)
+> - **`matbench_glass` (Classification, 5,680 alloys)**: **0.9625 ± 0.0063** 5-fold mean probability ROC-AUC (surpassing `XStack (0.9608)`, `CompGBM (0.9530)`, and `TabPFN-MatSelect-HYD (0.9514)` on the [MatBench probability leaderboard](https://matbench.materialsproject.org/Leaderboards%20Per-Task/matbench_v0.1_matbench_glass/), second only to `MODNet v0.1.12`; **+0.0274** ablation gain from physics priors · **~3.5 min** full 5-fold runtime)
 
 ---
 
@@ -107,7 +107,7 @@ Entries are ranked by 5-fold mean MAE (MPa, lower is better). Reference results 
 | TPOT-Mat | 79.95 | 13.59 | 115.37 | 522.62 |
 | MODNet (v0.1.12) | 87.76 | 12.22 | 144.77 | 1121.05 |
 
-> On the primary ranking metric (5-fold mean MAE), SimPhys improves upon the published leaderboard top entry by **~1.05 MPa**, while exhibiting complementary trade-offs on outlier-dominated variance and peak error relative to specialized tree/kernel methods (such as Atomic-AffQRF).
+> On the primary ranking metric (5-fold mean MAE), SimPhys reduces error by **1.4%** relative to `TabPFN-MatSelect-HYD` (`74.34` vs. `75.38 MPa`), while exhibiting complementary trade-offs on outlier-dominated variance and peak error relative to specialized tree/kernel methods (such as Atomic-AffQRF).
 >
 > Artifacts: [Evaluation script](benchmarks/matbench_steels/run_simphys.py) · [Summary report](benchmarks/matbench_steels/report.json) · [Out-of-fold predictions](benchmarks/matbench_steels/results.json.gz)
 
@@ -155,7 +155,7 @@ Entries are ranked by 5-fold mean probability ROC-AUC (higher is better), alongs
 | MODNet (v0.1.10) | 0.9329 | 0.0102 | 0.8107 | 0.9104 |
 | AlchemBERT | 0.8833 | 0.0146 | 0.7702 | 0.8782 |
 
-> SimPhys places **#2** overall on the official probability ROC-AUC leaderboard in a single blind 5-fold run (~3.5 min on 1× RTX 4060 8 GB)—outperforming the 8-model ensemble `XStack` (+0.0017 ROC-AUC with ~134× faster runtime), `CompGBM` (+0.0095), and `TabPFN-MatSelect-HYD` (+0.0111).
+> In a single blind 5-fold run (~3.5 min on 1× RTX 4060 8 GB), SimPhys surpasses the 8-model ensemble `XStack` (+0.0017 ROC-AUC with ~134× faster runtime), `CompGBM` (+0.0095), and `TabPFN-MatSelect-HYD` (+0.0111), trailing only `MODNet (v0.1.12)` among published probability entries.
 >
 > Artifacts: [Evaluation script](benchmarks/matbench_glass/run_simphys.py) · [Summary report](benchmarks/matbench_glass/report.json) · [Out-of-fold probabilities](benchmarks/matbench_glass/results.json.gz)
 
