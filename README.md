@@ -12,6 +12,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/simoje/SimPhys/actions/workflows/ci.yml"><img src="https://github.com/simoje/SimPhys/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://colab.research.google.com/github/simoje/SimPhys/blob/main/notebooks/quickstart_steels.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-087F78" alt="MIT License"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-306998" alt="Python 3.10+"></a>
   <a href="https://github.com/soda-inria/tabicl"><img src="https://img.shields.io/badge/Backbone-TabICLv2-15344F" alt="TabICLv2"></a>
@@ -38,6 +40,8 @@ High-quality experimental data in materials research are scarce, making it diffi
 ---
 
 ## Quickstart
+
+> **Try it in your browser (no local setup)**: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/simoje/SimPhys/blob/main/notebooks/quickstart_steels.ipynb) — runs both the quickstart example and the full official 5-fold `matbench_steels` reproduction on a free Colab T4 GPU.
 
 Taking a classic **Fe–Ni–Co–Mo–Ti (maraging-type steel)** system as an example, we use the 312 public steel records as context to predict the strengthening response when **Ti increases from 1 at.% to 2 at.%** (lowering Fe accordingly while holding Ni, Co, and Mo constant).
 

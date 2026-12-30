@@ -12,6 +12,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/simoje/SimPhys/actions/workflows/ci.yml"><img src="https://github.com/simoje/SimPhys/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://colab.research.google.com/github/simoje/SimPhys/blob/main/notebooks/quickstart_steels.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-087F78" alt="MIT License"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-306998" alt="Python 3.10+"></a>
   <a href="https://github.com/soda-inria/tabicl"><img src="https://img.shields.io/badge/Backbone-TabICLv2-15344F" alt="TabICLv2"></a>
@@ -38,6 +40,8 @@
 ---
 
 ## 快速上手
+
+> **浏览器免安装试驾**：[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/simoje/SimPhys/blob/main/notebooks/quickstart_steels.ipynb) — 在 Google Colab 免费 T4 GPU 上直接体验快速算例，并一键复现官方 5-fold `matbench_steels` 评测。
 
 以典型的 **Fe–Ni–Co–Mo–Ti（类马氏体时效钢）** 体系为例，直接以 312 条公开钢材实验记录作为上下文，推演 **Ti 含量由 1 at.% 提升至 2 at.%**（相应降低 Fe 含量，Ni/Co/Mo 保持不变）对屈服强度的强化效应。
 
