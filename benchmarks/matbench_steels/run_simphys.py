@@ -120,6 +120,60 @@ def _eval_config(
     }
 
 
+def _run_ablation_2x2(
+    task,
+    *,
+    primary: Dict[str, Any],
+    primary_output_type: str,
+    device: str,
+    n_estimators: int,
+    eval_fn=_eval_config,
+) -> Dict[str, Any]:
+    """Build matched 2x2 ablation controls, reusing `primary` for its own output_type."""
+    if primary_output_type not in {"median", "mean"}:
+        raise ValueError(f"Unsupported output_type: {primary_output_type!r}")
+
+    ablation: Dict[str, Any] = {}
+    if primary_output_type == "median":
+        ablation["full_median"] = primary
+        ablation["full_mean"] = eval_fn(
+            task,
+            device=device,
+            n_estimators=n_estimators,
+            output_type="mean",
+            include_descriptors=True,
+            record_to_task=False,
+        )
+    else:
+        ablation["full_median"] = eval_fn(
+            task,
+            device=device,
+            n_estimators=n_estimators,
+            output_type="median",
+            include_descriptors=True,
+            record_to_task=False,
+        )
+        ablation["full_mean"] = primary
+
+    ablation["fractions_median"] = eval_fn(
+        task,
+        device=device,
+        n_estimators=n_estimators,
+        output_type="median",
+        include_descriptors=False,
+        record_to_task=False,
+    )
+    ablation["fractions_mean"] = eval_fn(
+        task,
+        device=device,
+        n_estimators=n_estimators,
+        output_type="mean",
+        include_descriptors=False,
+        record_to_task=False,
+    )
+    return ablation
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run SimPhys on official MatBench matbench_steels 5-fold.")
     parser.add_argument("--device", type=str, default="cuda")
@@ -185,18 +239,12 @@ def main() -> None:
     ablation: Dict[str, Any] = {}
     if args.run_ablation:
         print("\n=== Running matched 2x2 ablation controls (same folds, seeds, dual-scale, fresh instances) ===", flush=True)
-        ablation["full_median"] = primary
-        ablation["full_mean"] = _eval_config(
-            task, device=args.device, n_estimators=args.n_estimators,
-            output_type="mean", include_descriptors=True, record_to_task=False,
-        )
-        ablation["fractions_median"] = _eval_config(
-            task, device=args.device, n_estimators=args.n_estimators,
-            output_type="median", include_descriptors=False, record_to_task=False,
-        )
-        ablation["fractions_mean"] = _eval_config(
-            task, device=args.device, n_estimators=args.n_estimators,
-            output_type="mean", include_descriptors=False, record_to_task=False,
+        ablation = _run_ablation_2x2(
+            task,
+            primary=primary,
+            primary_output_type=args.output_type,
+            device=args.device,
+            n_estimators=args.n_estimators,
         )
         print("\n--- Matched 2x2 Ablation Summary (5-Fold Mean MAE, MPa) ---", flush=True)
         print(f"  Elemental fractions only | mean={ablation['fractions_mean']['mae_mean']:.4f} | median={ablation['fractions_median']['mae_mean']:.4f}", flush=True)

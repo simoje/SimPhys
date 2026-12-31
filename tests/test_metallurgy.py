@@ -99,3 +99,56 @@ def test_gzip_archive_helper(tmp_path: Path) -> None:
     raw = plain.read_bytes()
     assert raw.startswith(b"\x1f\x8b")
     assert json.loads(gzip.decompress(raw).decode("utf-8")) == payload
+
+
+def test_steels_ablation_2x2_respects_primary_output_type() -> None:
+    import importlib.util
+
+    script_path = Path(__file__).resolve().parents[1] / "benchmarks" / "matbench_steels" / "run_simphys.py"
+    spec = importlib.util.spec_from_file_location("run_simphys_steels_mod", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    for primary_out in ("median", "mean"):
+        calls = []
+
+        def fake_eval(task, *, device, n_estimators, output_type, include_descriptors, record_to_task):
+            assert record_to_task is False
+            calls.append((include_descriptors, output_type))
+            return {
+                "include_descriptors": include_descriptors,
+                "output_type": output_type,
+                "source": "recomputed",
+            }
+
+        primary = {
+            "include_descriptors": True,
+            "output_type": primary_out,
+            "source": "primary",
+        }
+        ablation = mod._run_ablation_2x2(
+            task=None,
+            primary=primary,
+            primary_output_type=primary_out,
+            device="cpu",
+            n_estimators=4,
+            eval_fn=fake_eval,
+        )
+
+        expected = {
+            "full_median": (True, "median"),
+            "full_mean": (True, "mean"),
+            "fractions_median": (False, "median"),
+            "fractions_mean": (False, "mean"),
+        }
+        assert set(ablation.keys()) == set(expected.keys())
+        for key, (exp_desc, exp_out) in expected.items():
+            assert ablation[key]["include_descriptors"] is exp_desc
+            assert ablation[key]["output_type"] == exp_out
+
+        reused_key = f"full_{primary_out}"
+        other_key = "full_mean" if primary_out == "median" else "full_median"
+        assert ablation[reused_key]["source"] == "primary"
+        assert ablation[other_key]["source"] == "recomputed"
+        assert len(calls) == 3

@@ -395,10 +395,14 @@ class AmorphousFeaturizer:
     def __init__(
         self,
         *,
+        include_fractions: bool = True,
         include_wt: bool = True,
         include_descriptors: bool = True,
         drop_zero_var: bool = True,
     ) -> None:
+        if not include_fractions and not include_descriptors:
+            raise ValueError("At least one of include_fractions or include_descriptors must be True.")
+        self.include_fractions = bool(include_fractions)
         self.include_wt = bool(include_wt)
         self.include_descriptors = bool(include_descriptors)
         self.drop_zero_var = bool(drop_zero_var)
@@ -415,8 +419,12 @@ class AmorphousFeaturizer:
         n_el = len(self.elements_)
         el_idx = {s: i for i, s in enumerate(self.elements_)}
 
-        at_mat = np.zeros((n, n_el), dtype=np.float32)
-        wt_mat = np.zeros((n, n_el), dtype=np.float32) if self.include_wt else None
+        at_mat = np.zeros((n, n_el), dtype=np.float32) if self.include_fractions else None
+        wt_mat = (
+            np.zeros((n, n_el), dtype=np.float32)
+            if (self.include_fractions and self.include_wt)
+            else None
+        )
         desc_mat = (
             np.zeros((n, len(AMORPHOUS_FEATURE_NAMES)), dtype=np.float32)
             if self.include_descriptors
@@ -425,10 +433,11 @@ class AmorphousFeaturizer:
 
         for row_i, comp in enumerate(comps):
             fdict = comp.fractional_composition.get_el_amt_dict()
-            for sym, fr in fdict.items():
-                j = el_idx.get(sym)
-                if j is not None:
-                    at_mat[row_i, j] = float(fr)
+            if at_mat is not None:
+                for sym, fr in fdict.items():
+                    j = el_idx.get(sym)
+                    if j is not None:
+                        at_mat[row_i, j] = float(fr)
             if wt_mat is not None:
                 for sym in fdict:
                     j = el_idx.get(sym)
@@ -437,8 +446,11 @@ class AmorphousFeaturizer:
             if desc_mat is not None:
                 desc_mat[row_i] = compute_amorphous_descriptors(comp).astype(np.float32)
 
-        blocks: List[np.ndarray] = [at_mat]
-        cols: List[str] = [f"el_at_{s}" for s in self.elements_]
+        blocks: List[np.ndarray] = []
+        cols: List[str] = []
+        if at_mat is not None:
+            blocks.append(at_mat)
+            cols.extend(f"el_at_{s}" for s in self.elements_)
         if wt_mat is not None:
             blocks.append(wt_mat)
             cols.extend(f"el_wt_{s}" for s in self.elements_)

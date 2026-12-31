@@ -1,0 +1,293 @@
+{
+  "algorithm": "SimPhys",
+  "author": "Simoje",
+  "repository": "https://github.com/simoje/SimPhys",
+  "benchmark": "matbench_v0.1",
+  "task": "matbench_expt_gap",
+  "protocol": "per_fold_nested_5fold_cv",
+  "candidates": [
+    "E157_direct",
+    "E157_hurdle"
+  ],
+  "device": "cuda",
+  "n_estimators": 32,
+  "inner_n_estimators": 8,
+  "official_scores": {
+    "mae": {
+      "mean": 0.23903759463020782,
+      "max": 0.25050365118924733,
+      "min": 0.2277071398599107,
+      "std": 0.00879065424368082
+    },
+    "rmse": {
+      "mean": 0.6305199270579737,
+      "max": 0.6467500807749195,
+      "min": 0.5986097507658638,
+      "std": 0.017219855320360113
+    },
+    "mape": {
+      "mean": 0.28057348358931555,
+      "max": 0.306875493831449,
+      "min": 0.23237151959818864,
+      "std": 0.026395501784776426
+    },
+    "max_error": {
+      "mean": 6.34907683832622,
+      "max": 6.8,
+      "min": 5.94698122913468,
+      "std": 0.27771843612267905
+    }
+  },
+  "primary": {
+    "protocol": "per_fold_nested_5fold_cv",
+    "total_elapsed_seconds": 1988.3141809000008,
+    "nested_selection_seconds": 1513.2165553999985,
+    "final_fit_predict_seconds": 474.98315559999537,
+    "mae_mean": 0.23903759463020782,
+    "mae_std": 0.00879065424368082,
+    "rmse_mean": 0.6305199270579737,
+    "rmse_std": 0.017219855320360113,
+    "max_error_peak": 6.8,
+    "fold_maes": [
+      0.23344592800862618,
+      0.248105078699014,
+      0.25050365118924733,
+      0.23542617539424085,
+      0.2277071398599107
+    ],
+    "fold_rmses": [
+      0.5986097507658638,
+      0.6268499258655253,
+      0.639834920230251,
+      0.6467500807749195,
+      0.6405549576533084
+    ],
+    "fold_max_errors": [
+      6.38,
+      6.4,
+      6.218402962496417,
+      5.94698122913468,
+      6.8
+    ],
+    "fold_selections": [
+      {
+        "fold": 0,
+        "selected_candidate": "E157_hurdle",
+        "selection_reason": "lowest inner-CV MAE (0.25602 eV)",
+        "inner_cv_scores": {
+          "E157_direct": 0.26427990948421687,
+          "E157_hurdle": 0.2560227103769529
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 333.8100646999992,
+        "final_fit_predict_seconds": 104.63920899999721
+      },
+      {
+        "fold": 1,
+        "selected_candidate": "E157_hurdle",
+        "selection_reason": "lowest inner-CV MAE (0.26289 eV)",
+        "inner_cv_scores": {
+          "E157_direct": 0.2667256428463785,
+          "E157_hurdle": 0.2628931795616547
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 313.6387484000006,
+        "final_fit_predict_seconds": 102.85882239999773
+      },
+      {
+        "fold": 2,
+        "selected_candidate": "E157_hurdle",
+        "selection_reason": "lowest inner-CV MAE (0.25361 eV)",
+        "inner_cv_scores": {
+          "E157_direct": 0.25979495360869403,
+          "E157_hurdle": 0.2536057012146157
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 325.6787738999992,
+        "final_fit_predict_seconds": 88.53620279999814
+      },
+      {
+        "fold": 3,
+        "selected_candidate": "E157_hurdle",
+        "selection_reason": "lowest inner-CV MAE (0.24859 eV)",
+        "inner_cv_scores": {
+          "E157_direct": 0.25728507917559246,
+          "E157_hurdle": 0.2485873985259071
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 272.338169300001,
+        "final_fit_predict_seconds": 86.93093330000193
+      },
+      {
+        "fold": 4,
+        "selected_candidate": "E157_hurdle",
+        "selection_reason": "lowest inner-CV MAE (0.25375 eV)",
+        "inner_cv_scores": {
+          "E157_direct": 0.26096267472438583,
+          "E157_hurdle": 0.25374766650094427
+        },
+        "n_features": 317,
+        "nested_selection_seconds": 267.7507990999984,
+        "final_fit_predict_seconds": 92.01798810000037
+      }
+    ]
+  },
+  "ablation": {
+    "fractions_only_direct": {
+      "include_descriptors": false,
+      "use_hurdle": false,
+      "elapsed_seconds": 214.45457549999992,
+      "mae_mean": 0.355091827393728,
+      "mae_std": 0.016179486252746473,
+      "rmse_mean": 0.9353274925552792,
+      "rmse_std": 0.08983148674270114,
+      "max_error_peak": 11.671483894767919,
+      "fold_maes": [
+        0.3523055680536948,
+        0.3541412666027147,
+        0.38239237603891063,
+        0.3550842457690499,
+        0.33153568050427024
+      ],
+      "fold_rmses": [
+        0.8534123885804054,
+        0.9176931680451378,
+        1.0839357824209654,
+        0.9816486674907583,
+        0.8399474562391297
+      ],
+      "fold_max_errors": [
+        6.340512244484657,
+        9.32760034789023,
+        11.671483894767919,
+        10.447119245420197,
+        9.93964760830966
+      ]
+    },
+    "physics_157_direct": {
+      "include_descriptors": true,
+      "use_hurdle": false,
+      "elapsed_seconds": 427.2117251999989,
+      "mae_mean": 0.2483648063619274,
+      "mae_std": 0.009250810348399063,
+      "rmse_mean": 0.6371937706565418,
+      "rmse_std": 0.03053310022153273,
+      "max_error_peak": 9.010686239809564,
+      "fold_maes": [
+        0.23576613468971844,
+        0.25613570782786615,
+        0.2553065339653872,
+        0.2562059182718167,
+        0.2384097370548486
+      ],
+      "fold_rmses": [
+        0.5887208692379373,
+        0.6215074968786272,
+        0.6515480808380749,
+        0.6796939470300708,
+        0.6444984592979989
+      ],
+      "fold_max_errors": [
+        6.371288196614036,
+        6.398895014759914,
+        9.010686239809564,
+        5.679306944600507,
+        6.8
+      ]
+    },
+    "nested_selected": {
+      "protocol": "per_fold_nested_5fold_cv",
+      "total_elapsed_seconds": 1988.3141809000008,
+      "nested_selection_seconds": 1513.2165553999985,
+      "final_fit_predict_seconds": 474.98315559999537,
+      "mae_mean": 0.23903759463020782,
+      "mae_std": 0.00879065424368082,
+      "rmse_mean": 0.6305199270579737,
+      "rmse_std": 0.017219855320360113,
+      "max_error_peak": 6.8,
+      "fold_maes": [
+        0.23344592800862618,
+        0.248105078699014,
+        0.25050365118924733,
+        0.23542617539424085,
+        0.2277071398599107
+      ],
+      "fold_rmses": [
+        0.5986097507658638,
+        0.6268499258655253,
+        0.639834920230251,
+        0.6467500807749195,
+        0.6405549576533084
+      ],
+      "fold_max_errors": [
+        6.38,
+        6.4,
+        6.218402962496417,
+        5.94698122913468,
+        6.8
+      ],
+      "fold_selections": [
+        {
+          "fold": 0,
+          "selected_candidate": "E157_hurdle",
+          "selection_reason": "lowest inner-CV MAE (0.25602 eV)",
+          "inner_cv_scores": {
+            "E157_direct": 0.26427990948421687,
+            "E157_hurdle": 0.2560227103769529
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 333.8100646999992,
+          "final_fit_predict_seconds": 104.63920899999721
+        },
+        {
+          "fold": 1,
+          "selected_candidate": "E157_hurdle",
+          "selection_reason": "lowest inner-CV MAE (0.26289 eV)",
+          "inner_cv_scores": {
+            "E157_direct": 0.2667256428463785,
+            "E157_hurdle": 0.2628931795616547
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 313.6387484000006,
+          "final_fit_predict_seconds": 102.85882239999773
+        },
+        {
+          "fold": 2,
+          "selected_candidate": "E157_hurdle",
+          "selection_reason": "lowest inner-CV MAE (0.25361 eV)",
+          "inner_cv_scores": {
+            "E157_direct": 0.25979495360869403,
+            "E157_hurdle": 0.2536057012146157
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 325.6787738999992,
+          "final_fit_predict_seconds": 88.53620279999814
+        },
+        {
+          "fold": 3,
+          "selected_candidate": "E157_hurdle",
+          "selection_reason": "lowest inner-CV MAE (0.24859 eV)",
+          "inner_cv_scores": {
+            "E157_direct": 0.25728507917559246,
+            "E157_hurdle": 0.2485873985259071
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 272.338169300001,
+          "final_fit_predict_seconds": 86.93093330000193
+        },
+        {
+          "fold": 4,
+          "selected_candidate": "E157_hurdle",
+          "selection_reason": "lowest inner-CV MAE (0.25375 eV)",
+          "inner_cv_scores": {
+            "E157_direct": 0.26096267472438583,
+            "E157_hurdle": 0.25374766650094427
+          },
+          "n_features": 317,
+          "nested_selection_seconds": 267.7507990999984,
+          "final_fit_predict_seconds": 92.01798810000037
+        }
+      ]
+    }
+  }
+}

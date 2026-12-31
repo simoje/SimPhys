@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "simphys"
 version = "1.0.0"
-description = "SimPhys: Physics-Informed In-Context Learning Foundation Framework for Multi-Material Systems"
+description = "A Physics-Informed In-Context Learning Framework for Scarce Experimental Data — Exploring a New Paradigm for Materials Discovery"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Simoje" }]
@@ -17,6 +17,11 @@ keywords = [
     "tabular-foundation-model",
     "physics-informed-ml",
     "matbench",
+    "band-gap",
+    "metallic-glass",
+    "steels",
+    "tabicl",
+    "zero-inflated-regression",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

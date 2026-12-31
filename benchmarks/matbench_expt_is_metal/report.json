@@ -1,0 +1,261 @@
+{
+  "algorithm": "SimPhys",
+  "author": "Simoje",
+  "repository": "https://github.com/simoje/SimPhys",
+  "benchmark": "matbench_v0.1",
+  "task": "matbench_expt_is_metal",
+  "protocol": "per_fold_nested_5fold_cv",
+  "candidates": [
+    "E157_at",
+    "E157_atwt"
+  ],
+  "device": "cuda",
+  "n_estimators": 32,
+  "inner_n_estimators": 8,
+  "softmax_temperature": 0.9,
+  "primary": {
+    "protocol": "per_fold_nested_5fold_cv",
+    "total_elapsed_seconds": 960.639840099997,
+    "nested_selection_seconds": 721.5118654999969,
+    "final_fit_predict_seconds": 238.84098649999942,
+    "rocauc_mean": 0.9862972545730612,
+    "rocauc_std": 0.0017721053004576283,
+    "balanced_accuracy_mean": 0.9471553416340026,
+    "balanced_accuracy_std": 0.0053798927428233435,
+    "accuracy_mean": 0.9471645825595312,
+    "f1_mean": 0.9467890314623343,
+    "fold_rocaucs": [
+      0.9877181988340742,
+      0.984037015615963,
+      0.9863918036850368,
+      0.9887052796827233,
+      0.9846339750475088
+    ],
+    "fold_balanced_accuracies": [
+      0.9501822274627505,
+      0.9380112368834174,
+      0.9471701231099727,
+      0.9542881930099976,
+      0.946124927703875
+    ],
+    "fold_accuracies": [
+      0.950253807106599,
+      0.9380081300813008,
+      0.9471544715447154,
+      0.9542682926829268,
+      0.9461382113821138
+    ],
+    "fold_f1s": [
+      0.948905109489051,
+      0.9378185524974516,
+      0.9471544715447154,
+      0.9543147208121827,
+      0.9457523029682702
+    ],
+    "fold_selections": [
+      {
+        "fold": 0,
+        "selected_candidate": "E157_at",
+        "selection_reason": "highest inner-CV ROC-AUC (0.98379)",
+        "inner_cv_scores": {
+          "E157_at": 0.9837881103858547,
+          "E157_atwt": 0.9834671672312649
+        },
+        "n_features": 238,
+        "nested_selection_seconds": 125.07418229999894,
+        "final_fit_predict_seconds": 40.10425600000235
+      },
+      {
+        "fold": 1,
+        "selected_candidate": "E157_at",
+        "selection_reason": "highest inner-CV ROC-AUC (0.98607)",
+        "inner_cv_scores": {
+          "E157_at": 0.986073963544172,
+          "E157_atwt": 0.9859035091160215
+        },
+        "n_features": 237,
+        "nested_selection_seconds": 165.65615360000083,
+        "final_fit_predict_seconds": 38.914455799997086
+      },
+      {
+        "fold": 2,
+        "selected_candidate": "E157_at",
+        "selection_reason": "highest inner-CV ROC-AUC (0.98375)",
+        "inner_cv_scores": {
+          "E157_at": 0.9837494090224975,
+          "E157_atwt": 0.9837038598831053
+        },
+        "n_features": 238,
+        "nested_selection_seconds": 132.31060940000316,
+        "final_fit_predict_seconds": 40.97984279999946
+      },
+      {
+        "fold": 3,
+        "selected_candidate": "E157_atwt",
+        "selection_reason": "highest inner-CV ROC-AUC (0.98384)",
+        "inner_cv_scores": {
+          "E157_at": 0.9837189569066431,
+          "E157_atwt": 0.9838430879890661
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 142.57013579999693,
+        "final_fit_predict_seconds": 58.19617070000095
+      },
+      {
+        "fold": 4,
+        "selected_candidate": "E157_atwt",
+        "selection_reason": "highest inner-CV ROC-AUC (0.98492)",
+        "inner_cv_scores": {
+          "E157_at": 0.9847802647579211,
+          "E157_atwt": 0.9849179444512115
+        },
+        "n_features": 319,
+        "nested_selection_seconds": 155.90078439999706,
+        "final_fit_predict_seconds": 60.64626119999957
+      }
+    ]
+  },
+  "ablation": {
+    "fractions_only": {
+      "include_wt": false,
+      "include_descriptors": false,
+      "elapsed_seconds": 79.64926550000018,
+      "rocauc_mean": 0.9686324871398299,
+      "rocauc_std": 0.0040526337564839275,
+      "balanced_accuracy_mean": 0.9101632861725047,
+      "balanced_accuracy_std": 0.009841368374758625,
+      "accuracy_mean": 0.9101809665304776,
+      "f1_mean": 0.9094876515615997,
+      "fold_rocaucs": [
+        0.9708518515464597,
+        0.9688341733454514,
+        0.9710608939932248,
+        0.9716619846319094,
+        0.9607535321821036
+      ],
+      "fold_balanced_accuracies": [
+        0.9096654765536747,
+        0.9104436916466991,
+        0.9187308931669834,
+        0.9196934644303065,
+        0.89228290506486
+      ],
+      "fold_accuracies": [
+        0.9096446700507614,
+        0.9105691056910569,
+        0.9186991869918699,
+        0.9197154471544715,
+        0.8922764227642277
+      ],
+      "fold_f1s": [
+        0.910010111223458,
+        0.9073684210526316,
+        0.9190283400809717,
+        0.918974358974359,
+        0.8920570264765784
+      ]
+    },
+    "nested_selected_physics": {
+      "protocol": "per_fold_nested_5fold_cv",
+      "total_elapsed_seconds": 960.639840099997,
+      "nested_selection_seconds": 721.5118654999969,
+      "final_fit_predict_seconds": 238.84098649999942,
+      "rocauc_mean": 0.9862972545730612,
+      "rocauc_std": 0.0017721053004576283,
+      "balanced_accuracy_mean": 0.9471553416340026,
+      "balanced_accuracy_std": 0.0053798927428233435,
+      "accuracy_mean": 0.9471645825595312,
+      "f1_mean": 0.9467890314623343,
+      "fold_rocaucs": [
+        0.9877181988340742,
+        0.984037015615963,
+        0.9863918036850368,
+        0.9887052796827233,
+        0.9846339750475088
+      ],
+      "fold_balanced_accuracies": [
+        0.9501822274627505,
+        0.9380112368834174,
+        0.9471701231099727,
+        0.9542881930099976,
+        0.946124927703875
+      ],
+      "fold_accuracies": [
+        0.950253807106599,
+        0.9380081300813008,
+        0.9471544715447154,
+        0.9542682926829268,
+        0.9461382113821138
+      ],
+      "fold_f1s": [
+        0.948905109489051,
+        0.9378185524974516,
+        0.9471544715447154,
+        0.9543147208121827,
+        0.9457523029682702
+      ],
+      "fold_selections": [
+        {
+          "fold": 0,
+          "selected_candidate": "E157_at",
+          "selection_reason": "highest inner-CV ROC-AUC (0.98379)",
+          "inner_cv_scores": {
+            "E157_at": 0.9837881103858547,
+            "E157_atwt": 0.9834671672312649
+          },
+          "n_features": 238,
+          "nested_selection_seconds": 125.07418229999894,
+          "final_fit_predict_seconds": 40.10425600000235
+        },
+        {
+          "fold": 1,
+          "selected_candidate": "E157_at",
+          "selection_reason": "highest inner-CV ROC-AUC (0.98607)",
+          "inner_cv_scores": {
+            "E157_at": 0.986073963544172,
+            "E157_atwt": 0.9859035091160215
+          },
+          "n_features": 237,
+          "nested_selection_seconds": 165.65615360000083,
+          "final_fit_predict_seconds": 38.914455799997086
+        },
+        {
+          "fold": 2,
+          "selected_candidate": "E157_at",
+          "selection_reason": "highest inner-CV ROC-AUC (0.98375)",
+          "inner_cv_scores": {
+            "E157_at": 0.9837494090224975,
+            "E157_atwt": 0.9837038598831053
+          },
+          "n_features": 238,
+          "nested_selection_seconds": 132.31060940000316,
+          "final_fit_predict_seconds": 40.97984279999946
+        },
+        {
+          "fold": 3,
+          "selected_candidate": "E157_atwt",
+          "selection_reason": "highest inner-CV ROC-AUC (0.98384)",
+          "inner_cv_scores": {
+            "E157_at": 0.9837189569066431,
+            "E157_atwt": 0.9838430879890661
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 142.57013579999693,
+          "final_fit_predict_seconds": 58.19617070000095
+        },
+        {
+          "fold": 4,
+          "selected_candidate": "E157_atwt",
+          "selection_reason": "highest inner-CV ROC-AUC (0.98492)",
+          "inner_cv_scores": {
+            "E157_at": 0.9847802647579211,
+            "E157_atwt": 0.9849179444512115
+          },
+          "n_features": 319,
+          "nested_selection_seconds": 155.90078439999706,
+          "final_fit_predict_seconds": 60.64626119999957
+        }
+      ]
+    }
+  }
+}

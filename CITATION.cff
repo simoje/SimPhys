@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "SimPhys: A Physics-Informed In-Context Learning Framework for Scarce Experimental Data"
+message: "If you use SimPhys or its MatBench v0.1 experimental benchmark results, please cite this repository."
+type: software
+authors:
+  - name: "Simoje"
+    alias: "simoje"
+repository-code: "https://github.com/simoje/SimPhys"
+url: "https://github.com/simoje/SimPhys"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-31"
+abstract: >-
+  SimPhys decouples physics-inspired analytical compositional representations
+  (metallurgy, amorphous metallic glasses, and inorganic electronic structure)
+  from a pre-trained hierarchical Tabular Transformer (TabICLv2) for
+  gradient-free in-context learning on scarce experimental materials datasets.
+  Evaluated locally across all four MatBench v0.1 experimental composition tasks
+  on a single 8 GB consumer GPU using per-fold independent nested 5-fold CV on
+  glass, expt_is_metal, and expt_gap (and fixed physics config on steels),
+  SimPhys achieves 0.2390 eV MAE on matbench_expt_gap, 0.9863 ROC-AUC on
+  matbench_expt_is_metal, 74.34 MPa MAE on matbench_steels, and 0.9623 ROC-AUC
+  on matbench_glass.
+keywords:
+  - ai-for-science
+  - materials-science
+  - in-context-learning
+  - tabular-foundation-model
+  - physics-informed-ml
+  - matbench
+  - band-gap
+  - metallic-glass
+  - steels
+  - tabicl

@@ -1,0 +1,56 @@
+# SimPhys
+
+> A physics-informed in-context learning framework for scarce experimental data — exploring a new paradigm for materials discovery with multi-material domain-physics representations × pre-trained Tabular Transformer (TabICLv2).
+
+- Repository: https://github.com/simoje/SimPhys
+- Author: Simoje (`https://github.com/simoje`)
+- License: MIT
+- Environment: Package targets Python 3.10+; verified benchmark environment uses Python 3.11, PyTorch 2.6.0+cu124, TabICL 2.2.1 (BSD-3-Clause), pymatgen 2026.10.24, matminer 0.10.1, MatBench 0.6, NumPy 2.2.6, pandas 2.3.3, and scikit-learn 1.9.1.
+- Hardware Footprint: Completed across all four MatBench v0.1 experimental composition tasks on a single 8 GB NVIDIA RTX 4060 GPU (16.6 min total final 5-fold fit/inference; 67.7 min / 1.13 h end-to-end including nested 5-fold CV selection on `glass`, `expt_is_metal`, and `expt_gap`).
+
+## What SimPhys Solves
+
+Experimental materials datasets typically contain hundreds to a few thousand measurements, where purely data-driven deep networks overfit and large ensemble stacks require extensive search. SimPhys separates structured compositional physics descriptors from universal tabular inference:
+
+1. **Composition-Only Domain-Physics Plugins** compute analytical descriptors strictly from nominal chemical formulas—requiring no crystal structures, no candidate-material DFT runs, and no material-level DFT lookups.
+2. **Gradient-Free In-Context Learning (TabICLv2)** treats historical experimental measurements as context for multi-estimator / multi-branch batch inference—no gradient fine-tuning or task-specific retraining.
+3. **Loss-Aligned Statistical Estimators** match benchmark objectives: dual-scale (`raw` + `log1p`) conditional median for non-negative regression targets, continuous `[0, 1]` probabilities for classification, and a Bayes-median-motivated zero-inflated L1 hurdle estimator (`SimPhysHurdleRegressor`, no hand-tuned classification threshold) for point-mass-at-zero targets like experimental band gaps.
+
+## Local MatBench v0.1 Official 5-Fold Results (All 4 Experimental Composition Tasks)
+
+Candidate choices on `matbench_glass`, `matbench_expt_is_metal`, and `matbench_expt_gap` are selected independently inside each official outer training fold via nested 5-fold CV without passing test-fold inputs or labels (`tests/test_nested_cv.py`). All four `results.json.gz` files are verified genuine gzip JSON archives matching official MatBench recomputation to `1e-8` (and passing upstream `scripts.test_submission` probability checks). Across all 20 official test folds, paired fold-by-fold comparisons favor SimPhys in **18/20 folds** vs. `XStack` and **19/20 folds** vs. `TabPFN-MatSelect-HYD`. `matbench_steels` is under official review (`materialsproject/matbench` PR #466); leaderboard comparisons are as of December 31, 2026.
+
+- **`matbench_expt_gap`** (4,604 experimental inorganic band gaps, regression, nested 5-fold CV — all 5 folds selected `E157_hurdle`):
+  - Mean MAE: **0.2390 ± 0.0088 eV** | Mean RMSE: **0.6305 eV** | Peak Max Error: **6.8000 eV** | Time: 7.9 min final / 33.1 min nested total
+  - Paired folds: wins **5/5** vs. `XStack` (`0.2773 eV`, 13.8% lower MAE) and **5/5** vs. `TabPFN-MatSelect-HYD` (`0.3171 eV`, 24.6% lower); also lower than `Darwin` (`0.2865 eV`), `ChemGapLGBM` (`0.2870 eV`), and `MODNet v0.1.12` (`0.3327 eV`).
+  - Positive-gap non-metal subset (2,154 samples with `Eg > 0`): pooled MAE **0.4041 eV** vs. `XStack` `0.4295 eV` (5.90% lower) and `TabPFN-MatSelect-HYD` `0.5158 eV` (21.65% lower); exact zero-gap hits on metals: 2,313 / 2,450 (94.4%); 77.3% within 0.25 eV; 86.6% within 0.50 eV.
+  - Stepped ablation: fractions-only direct `0.3551 eV` → +157 electronic descriptors direct `0.2484 eV` (−30.1%) → full nested CV (`E157_hurdle`) `0.2390 eV` (−32.7% cumulative, lowering MAE on all 5 folds).
+- **`matbench_expt_is_metal`** (4,921 experimental inorganic compounds, binary probability classification, nested 5-fold CV — `3×E157_at`, `2×E157_atwt`):
+  - Mean Probability ROC-AUC: **0.9863 ± 0.0018** | Balanced Accuracy (`p > 0.5`): **0.9472 ± 0.0054** | Mean F1: **0.9468** | Time: 4.0 min final / 16.0 min nested total
+  - Paired folds: wins **5/5** vs. `XStack` (`0.9850` AUC / `0.9433` BAcc / `0.9426` F1) and **5/5** vs. `TabPFN-MatSelect-HYD` (`0.9785`); also above `MODNet v0.1.12` (`0.9725`).
+  - Baseline comparison: atomic fractions only `0.9686` AUC (8.98% error rate) → full pipeline `0.9863` AUC (5.28% error rate): +0.0177 ROC-AUC (56.3% lower pairwise ranking loss `1 - AUC`; 41.2% lower classification error rate; +3.70 pp BAcc).
+- **`matbench_steels`** (312 steels, yield-strength regression, fixed 63-dim metallurgy + conditional median; PR #466 under review):
+  - Mean MAE: **74.34 ± 10.42 MPa** | Mean RMSE: **110.01 MPa** | Peak Max Error: **611.05 MPa** | Time: 1.2 min
+  - 78.2% of steels (244 / 312) within 100 MPa.
+  - Paired folds: wins **4/5** vs. `TabPFN-MatSelect-HYD` (`75.38 MPa`, 1.4% lower) and **4/5** vs. `XStack` (`80.20 MPa`, 7.3% lower).
+  - 2×2 Ablation: fractions mean `76.27` / median `75.44` → +63 metallurgy descriptors mean `75.99` / median `74.34 MPa`.
+- **`matbench_glass`** (5,680 alloys, bulk metallic glass formation probability classification, nested 5-fold CV — `3×G117_at`, `2×G117_atwt`):
+  - Mean Probability ROC-AUC: **0.9623 ± 0.0061** | Balanced Accuracy (`p > 0.5`): **0.8727 ± 0.0159** | Mean F1: **0.9330** | Time: 3.5 min final / 17.4 min nested total
+  - Paired folds: wins **4/5** vs. `XStack` (`0.9608`) and **5/5** vs. `TabPFN-MatSelect-HYD` (`0.9514`); above `CompGBM` (`0.9530`); below `MODNet v0.1.12` (`0.9899`).
+  - Baseline comparison: fractions only `0.9351` AUC (13.10% error rate) → full pipeline `0.9623` AUC (9.65% error rate): +0.0272 ROC-AUC (42.0% lower pairwise ranking loss `1 - AUC`; 26.3% lower classification error rate).
+
+## Core Modules & API
+
+- [Core ICL Engine](https://github.com/simoje/SimPhys/blob/main/simphys/core/icl_engine.py): `SimPhysRegressor`, `SimPhysClassifier`, `SimPhysHurdleRegressor`
+- [Metallurgy Plugin (63 dims)](https://github.com/simoje/SimPhys/blob/main/simphys/domains/metallurgy.py): `MetallurgyFeaturizer` (Miedema, Morinaga d-electron Md/Bo, Labusch elastic mismatch, Schaeffler/Andrews empirical phase & precipitate proxies)
+- [Amorphous / BMG Plugin (117 dims)](https://github.com/simoje/SimPhys/blob/main/simphys/domains/amorphous.py): `AmorphousFeaturizer` + [Takeuchi-Inoue 2005 75-element, 2,628-valid-pair enthalpy table](https://github.com/simoje/SimPhys/blob/main/simphys/domains/_miedema_ti2005.py) (coverage-aware missing-pair handling; finite, NaN-free outputs across all 5,680 alloys)
+- [Inorganic Electronic Plugin (157 dims)](https://github.com/simoje/SimPhys/blob/main/simphys/domains/electronic.py): `InorganicElectronicFeaturizer` (oxidation-state heuristics, Pauling ionicity, Butler-Ginley band center, electronegativity-aligned 4-slot tensor, bonding-valence Zintl/Heusler 8/18/24e proxies, Bloch-Wilson electron parity proxies, NIST 1997 free-atom ground-state HOMO/LUMO orbital energies)
+
+## Reproducibility & Documentation
+
+- [English README](https://github.com/simoje/SimPhys/blob/main/README.md)
+- [Simplified Chinese README](https://github.com/simoje/SimPhys/blob/main/README_zh.md)
+- [Colab Quickstart Notebook](https://github.com/simoje/SimPhys/blob/main/notebooks/quickstart_steels.ipynb)
+- [Citation Metadata (CFF)](https://github.com/simoje/SimPhys/blob/main/CITATION.cff)
+- [Benchmark Scripts & Archived Results](https://github.com/simoje/SimPhys/tree/main/benchmarks)
+- [Unit Tests (18 tests, pytest)](https://github.com/simoje/SimPhys/tree/main/tests)
